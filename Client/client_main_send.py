@@ -2,28 +2,24 @@ import socket
 
 HOST = '127.0.0.1'
 PORT = 4000
-SAVE_PATH = 'test.txt'
+SAVE_PATH = 'received_result.png'
 
-sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
 try:
-    sock.connect((HOST, PORT))
-    print(f"[+] Подключён к серверу {HOST}:{PORT}")
-
-    data = b''
-    while True:
-        chunk = sock.recv(1024)
-        if not chunk:
-            break
-        data += chunk
+    client_socket.connect((HOST, PORT))
+    print("[*] Соединение установлено. Начинаю загрузку...")
 
     with open(SAVE_PATH, 'wb') as f:
-        f.write(data)
+        while True:
+            chunk = client_socket.recv(4096)
+            if not chunk:
+                break
+            f.write(chunk)
 
-    print(f"[+] Файл получен и сохранён как '{SAVE_PATH}'")
-    print(f"[+] Содержимое: {data.decode('utf-8')}")
+    print(f"[+] Готово! Файл сохранен как: {SAVE_PATH}")
 
 except Exception as e:
     print(f"[!] Ошибка: {e}")
 finally:
-    sock.close()
+    client_socket.close()
